@@ -50,8 +50,6 @@ ln -s /path/to/nstack/plugins/launch-video-generate/skills/launch-video-generate
   ~/.config/opencode/skills/launch-video-generate
 ```
 
-*(Opening this repository directly in OpenCode loads the plugin via the root `opencode.json`, which registers its skills.)*
-
 ### Antigravity
 
 Clone the repository and register the `plugins/` folder in `~/.gemini/config/plugins.json`:
@@ -88,7 +86,7 @@ Add this repository as a marketplace and install a plugin:
 ├── package.json                             # OpenCode plugin package manifest
 ├── src/
 │   └── index.ts                             # OpenCode plugin that registers skills
-├── opencode.json                            # OpenCode workspace plugin config
+├── opencode.json                            # OpenCode config
 └── plugins/
     └── <plugin-name>/
         ├── plugin.json                      # Antigravity plugin manifest
