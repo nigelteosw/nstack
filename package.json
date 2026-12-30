@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "nstack",
+  "version": "0.2.0",
+  "description": "Personal skills repository, packaged as an OpenCode plugin that registers its skills.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "plugins"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "skills",
+    "launch-video-generate",
+    "hyperframes",
+    "tts",
+    "demo"
+  ],
+  "author": {
+    "name": "Nigel Teo",
+    "url": "https://github.com/nigelteosw"
+  },
+  "homepage": "https://github.com/nigelteosw/nstack",
+  "repository": "https://github.com/nigelteosw/nstack",
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.7.0"
+  }
+}
