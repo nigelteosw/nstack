@@ -1,0 +1,18 @@
+{
+  "name": "launch-video-generate",
+  "version": "0.1.0",
+  "description": "Generate short narrated 1920x1080 product or feature launch videos from code using HyperFrames, local Kokoro TTS, burned-in captions, real screenshots, and a music bed.",
+  "author": {
+    "name": "Nigel Teo",
+    "url": "https://github.com/nigelteosw"
+  },
+  "homepage": "https://github.com/nigelteosw/nstack",
+  "repository": "https://github.com/nigelteosw/nstack",
+  "keywords": [
+    "video",
+    "launch",
+    "hyperframes",
+    "tts",
+    "demo"
+  ]
+}

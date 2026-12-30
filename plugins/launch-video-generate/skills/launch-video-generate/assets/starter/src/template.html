@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="assets/vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "JBMono"; src: url("assets/fonts/jbmono-var.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+/* Brand: change --accent (and its darker shades) to the product's colour. */
+:root { --accent:#2563EB; --accent-d:#1D4ED8; --accent-dd:#1E3A8A; --ink:#0F172A; --mute:#5B6472; --line:#E2E8F0; --paper:#F5F7FA; --amber:#D97706; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:var(--paper); }
+body { font-family:"Inter", sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+#root { position:relative; width:1920px; height:1080px; overflow:hidden; }
+.clip { position:absolute; inset:0; }
+.in { position:absolute; inset:0; }
+code, .mono { font-family:"JBMono", monospace; }
+#bg { background: radial-gradient(1100px 700px at 12% 8%, rgba(37,99,235,.12), transparent 62%), radial-gradient(1000px 760px at 92% 96%, rgba(37,99,235,.08), transparent 60%), var(--paper); }
+
+/* Captions: 52px survives Slack's inline player; 40px did not. Keep each chunk under ~45 characters. */
+.cap { inset:auto 0 30px 0; display:flex; justify-content:center; pointer-events:none; }
+.cap span { font-size:52px; font-weight:600; letter-spacing:-0.012em; line-height:1.2; padding:15px 36px 17px; border-radius:20px; background:rgba(255,255,255,.92); box-shadow:0 10px 34px rgba(15,35,22,.13), 0 0 0 1px rgba(15,35,22,.05); max-width:1560px; text-align:center; }
+
+/* Cards and type */
+.card { position:absolute; background:#fff; border-radius:24px; box-shadow:0 30px 70px rgba(15,40,25,.14), 0 0 0 1px rgba(15,35,22,.06); padding:34px 38px; }
+.card h4 { font-size:28px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin-bottom:10px; }
+.card .name { font-size:40px; font-weight:700; letter-spacing:-0.02em; }
+.trow { display:flex; align-items:center; gap:16px; font-size:29px; font-weight:550; padding:17px 20px; border-radius:15px; background:#F5F7F3; margin-top:13px; }
+.trow .ok { width:32px; height:32px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; flex:none; }
+.trow .ok::after { content:""; width:13px; height:6px; border-left:3.5px solid #fff; border-bottom:3.5px solid #fff; transform:rotate(-45deg) translate(1px,-1px); }
+.trow.miss { background:#FFF7E8; border:3px dashed var(--amber); padding:14px 17px; }
+.trow.miss em { margin-left:auto; font-style:normal; font-size:28px; font-weight:700; color:#9A5F00; background:#FFE5B3; padding:5px 13px; border-radius:999px; }
+.eyebrow { font-size:32px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-d); }
+h1.title { position:absolute; left:0; right:0; text-align:center; font-size:124px; font-weight:750; letter-spacing:-0.035em; line-height:1.05; }
+
+/* Product window: a real screenshot, pre-scaled to 1600x760 by prep_shots.py */
+.win { position:absolute; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 44px 100px rgba(15,40,25,.20), 0 6px 18px rgba(15,40,25,.08), 0 0 0 1px rgba(15,35,22,.06); }
+.bar { height:48px; display:flex; align-items:center; padding:0 18px; gap:9px; background:#F1F3EF; border-bottom:1px solid var(--line); position:relative; }
+.bar u { width:13px; height:13px; border-radius:50%; background:#D5DAD3; display:block; }
+.bar .ttl { position:absolute; left:50%; transform:translateX(-50%); font-size:18px; font-weight:600; color:var(--mute); background:#fff; padding:5px 18px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+.gwin { left:160px; top:130px; width:1600px; }
+.gwin .shot { display:block; width:1600px; height:760px; }
+.gwin .shot2 { position:absolute; left:0; top:48px; opacity:0; }
+.dim { position:absolute; left:0; right:0; top:48px; bottom:0; background:rgba(14,24,18,.62); opacity:0; }
+.ring { position:absolute; border:4px solid var(--accent); border-radius:14px; box-shadow:0 0 0 7px rgba(37,99,235,.20); opacity:0; }
+.ring.pill { border-radius:999px; }
+.zc { position:absolute; border-radius:18px; overflow:hidden; background:#fff; box-shadow:0 30px 70px rgba(15,23,42,.30), 0 0 0 4px var(--accent), 0 0 0 11px rgba(37,99,235,.18); opacity:0; }
+.zc img { display:block; width:100%; }
+.tag { position:absolute; font-size:38px; font-weight:650; color:#fff; background:var(--accent-dd); padding:11px 22px 13px; border-radius:14px; white-space:nowrap; opacity:0; box-shadow:0 8px 20px rgba(30,58,138,.28); }
+
+/* Terminal in the style of a coding agent. Every line is in the page from the start, hidden with .hid;
+   the timeline unhides lines at fixed times. It is typeset, not recorded: only show commands and
+   results that really happened. */
+#termpos { position:absolute; left:410px; top:90px; width:1100px; }
+#termfit { transform:scale(1.5); transform-origin:50% 0; }   /* 1100 px box at 1.5x, scaled about its centre (x=960): spans x=135..1785. Lines of at most 58 characters */
+#term { --tbg:#1A1B1E; --tbar:#26272B; --fg:#E6E6E3; --tdim:#8C8D91; --rule:#55565B; --agent:#D97757;
+  width:1100px; background:var(--tbg); border-radius:18px; overflow:hidden; box-shadow:0 44px 100px rgba(10,25,16,.36), 0 0 0 1px rgba(0,0,0,.25);
+  font-family:"JBMono", ui-monospace, monospace; color:var(--fg); font-variant-ligatures:none; }
+#tbar { height:46px; background:var(--tbar); display:flex; align-items:center; position:relative; padding:0 20px; }
+#tbar .dot { width:14px; height:14px; border-radius:50%; margin-right:9px; }
+#tbar .title { position:absolute; left:0; right:0; text-align:center; font:500 19px "Inter", sans-serif; color:#A4A5A9; }
+#tbody { padding:24px 36px 22px; }
+#term .l, #term .s { white-space:pre; }
+#term .l { font-size:28px; line-height:37px; }   /* 58 characters fit; this is the size to use */
+#term .s { font-size:24px; line-height:31px; }   /* 68 characters fit; for collapsed result lines only */
+#term .out { color:#C9CAC6; }
+#term .warn { color:#E5A84B; }
+#term .ps { color:var(--accent); font-weight:700; }
+#term .gap { height:18px; }
+#term .b { font-weight:700; }
+#term .dimt { color:var(--tdim); }
+/* The call dot and the result elbow are drawn, not typed: the bundled fonts have no glyph for them. */
+#term .tdot { display:inline-block; width:.6em; height:.6em; border-radius:50%; background:currentColor; vertical-align:.04em; margin-right:.5em; }
+#term .elbow { display:inline-block; width:.62em; height:.5em; border-left:2px solid var(--tdim); border-bottom:2px solid var(--tdim); vertical-align:.32em; margin:0 .8em 0 1.3em; }
+#term .hl { color:var(--accent); font-weight:600; }
+#term .agent { color:var(--agent); }
+#term .hid { display:none; }
+#inputbox { border:2px solid var(--rule); border-radius:10px; padding:6px 16px; display:flex; min-height:53px; }
+#inputbox .pfx, #inputbox .field { font-size:28px; line-height:37px; white-space:pre; }
+#inputbox .field { flex:1; }
+#tcur { display:inline-block; width:16px; height:31px; background:var(--fg); vertical-align:-6px; opacity:.85; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="@@DUR@@" data-width="1920" data-height="1080" data-fps="30">
+  <div id="bg" class="clip" data-start="0" data-duration="@@DUR@@" data-track-index="0"></div>
+
+  <!-- s1: the problem. Open on the consequence the viewer feels, not on the product. -->
+  <div id="s1" class="clip scene" data-start="@@s1@@" data-duration="@@s1_d@@" data-track-index="2"><div class="in">
+    <div class="card" id="s1card" style="left:510px; top:290px; width:900px;">
+      <h4>Their table</h4>
+      <div class="name mono">orders</div>
+      <div class="trow"><span class="ok"></span>Freshness</div>
+      <div class="trow miss" id="s1miss"><span><span class="mono">amount</span> is never null</span><em>no test</em></div>
+    </div>
+  </div></div>
+
+  <!-- s2: title -->
+  <div id="s2" class="clip scene" data-start="@@s2@@" data-duration="@@s2_d@@" data-track-index="2"><div class="in">
+    <div class="eyebrow" id="s2e" style="position:absolute; top:330px; left:0; right:0; text-align:center;">New in Product</div>
+    <h1 class="title" id="s2h" data-hold style="top:390px;">Feature name</h1>
+  </div></div>
+
+  <!-- s3: terminal -->
+  <div id="s3" class="clip scene" data-start="@@s3@@" data-duration="@@s3_d@@" data-track-index="2"><div class="in">
+    <div id="termpos"><div id="termfit"><div id="term" data-layout-ignore>
+      <div id="tbar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span><div class="title">project — agent</div></div>
+      <div id="tbody">
+        <!-- AGENT variant (below): typed prompt, tool calls, reply. For a plain command-line feature use the
+             SHELL variant instead: delete the lines from g-user to inputbox and use
+               <div class="l"><span class="ps">$ </span><span id="cmd-text"></span><span id="tcur"></span></div>
+               <div class="l warn hid" id="o1">Are you sure? [y/N]: y</div>
+               <div class="l out hid" id="o2">real output line, at most 58 characters</div>
+             with type("#cmd-text", CMD, t, d) then at(["#o1"], t2), at(["#o2"], t3). See references/scenes.md. -->
+        <div class="gap hid" id="g-user"></div>
+        <div class="l dimt hid" id="tuser">&gt; Ask the agent for the thing in one sentence.</div>
+        <div class="gap hid" id="g-t1"></div>
+        <div class="l hid" id="t1"><span class="tdot" id="t1-dot"></span><span class="b">server - tool_name</span> <span class="dimt">(MCP)</span>(arg: 123)</div>
+        <div class="s hid" id="r1"><span class="elbow"></span>{"id": 1, "status": "ok", <span class="dimt">… +12 lines</span></div>
+        <div class="gap hid" id="g-a1"></div>
+        <div class="l hid" id="a1"><span class="tdot"></span>Done: it is <span class="hl">created</span>.</div>
+        <div class="gap"></div>
+        <div id="inputbox"><span class="pfx">&gt; </span><span class="field"><span id="prompt-text"></span><span id="tcur"></span></span></div>
+      </div>
+    </div></div></div>
+  </div></div>
+
+  <!-- s4: product screen. Full screenshot for orientation, then dim it and show ONE enlarged real capture. -->
+  <div id="s4" class="clip scene" data-start="@@s4@@" data-duration="@@s4_d@@" data-track-index="2"><div class="in">
+    <div class="win gwin"><div class="bar"><u></u><u></u><u></u><span class="ttl" data-layout-ignore>Product · page</span></div><img class="shot" src="assets/shots/placeholder_page.svg" alt="" /><div class="dim" id="s4dim"></div></div>
+    <div class="ring" id="s4r1"></div>
+    <div class="zc" id="s4z1" style="left:360px; top:420px; width:1200px;"><img src="assets/shots/placeholder_zoom.svg" alt="" /></div>
+    <div class="tag" id="s4t1" style="left:360px; top:640px;">What to look at, in five words</div>
+  </div></div>
+
+  <!-- s5: what to do next. One instruction. -->
+  <div id="s5" class="clip scene" data-start="@@s5@@" data-duration="@@s5_d@@" data-track-index="2"><div class="in">
+    <h1 class="title" id="s5h" style="top:380px; font-size:104px;">Missing X?<br><span style="color:var(--accent-d)">Do Y in Product.</span></h1>
+  </div></div>
+
+@@CAPTIONS@@
+@@AUDIO@@
+</div>
+
+<script>
+const T = @@TIMES@@;
+const tl = gsap.timeline({ paused: true });
+const $ = (s) => document.querySelector(s);
+
+// ---- helpers ----------------------------------------------------------------
+// Scenes only fade. Do NOT add a slow zoom or drift to a whole scene: sub-pixel movement makes
+// screenshots shimmer and the viewer reads it as the screen shaking.
+function scene(id, s, e, noIn) {             // e = null for the last scene: it holds to the end, no fade out
+  if (!noIn) tl.fromTo("#" + id + " .in", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, s);
+  if (e != null) tl.to("#" + id + " .in", { opacity: 0, duration: 0.38, ease: "power1.in" }, e - 0.38);
+}
+const rise = (sel, t, d = 0.55, y = 26) => tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: d, ease: "power3.out" }, t);
+const pop = (sel, t, d = 0.5) => tl.fromTo(sel, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: d, ease: "back.out(1.5)" }, t);
+const show = (sel, t, d = 0.3) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d, ease: "power1.out" }, t);
+const hide = (sel, t, d = 0.3) => tl.to(sel, { opacity: 0, duration: d, ease: "power1.in" }, t);
+const zin = (sel, t) => tl.fromTo(sel, { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, t);
+function type(sel, text, t, d) {            // typing: reveal characters over d seconds
+  const el = $(sel), o = { n: 0 };
+  tl.to(o, { n: text.length, duration: d, ease: "none", onUpdate() { el.textContent = text.slice(0, Math.round(o.n)); } }, t);
+}
+function ring(sel, x, y, w, h, t) {         // outline a region, in 1920x1080 canvas pixels
+  const el = $(sel); Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  tl.fromTo(el, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, t);
+}
+const at = (sels, t) => sels.forEach((x) => tl.set(x, { display: "block" }, t));   // unhide terminal lines
+const off = (sels, t) => sels.forEach((x) => tl.set(x, { display: "none" }, t));
+const busy = (sel, t, n) => tl.fromTo(sel, { opacity: 1 }, { opacity: 0.25, duration: 0.18, repeat: n, yoyo: true }, t);
+
+// ---- s1 -----------------------------------------------------------------------
+scene("s1", T.s1, T.s2, true);
+pop("#s1miss", T.vo.v01 + T.vd.v01 * 0.5);          // time beats to the narration, not to fixed seconds
+
+// ---- s2 -----------------------------------------------------------------------
+scene("s2", T.s2, T.s3);
+rise("#s2e", T.s2 + 0.2, 0.4, 16); rise("#s2h", T.s2 + 0.25, 0.55, 30);
+
+// ---- s3 -----------------------------------------------------------------------
+scene("s3", T.s3, T.s4);
+rise("#termpos", T.s3 + 0.1, 0.5, 30);
+type("#prompt-text", "Ask the agent for the thing in one sentence.", T.s3 + 0.5, 1.4);
+off(["#prompt-text"], T.s3 + 2.1); at(["#g-user", "#tuser"], T.s3 + 2.1);
+at(["#g-t1", "#t1"], T.s3 + 2.4); busy("#t1-dot", T.s3 + 2.4, 3);
+tl.set("#t1-dot", { color: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() }, T.s3 + 3.2); at(["#r1"], T.s3 + 3.2);
+at(["#g-a1", "#a1"], T.s3 + 3.7);
+
+// ---- s4 -----------------------------------------------------------------------
+scene("s4", T.s4, T.s5);
+ring("#s4r1", 560, 400, 420, 60, T.s4 + 0.5);
+hide("#s4r1", T.s4 + 1.6, 0.2); show("#s4dim", T.s4 + 1.6, 0.3);
+zin("#s4z1", T.s4 + 1.75); show("#s4t1", T.s4 + 2.2);
+
+// ---- s5 -----------------------------------------------------------------------
+scene("s5", T.s5, null);
+rise("#s5h", T.s5 + 0.3, 0.7, 30);
+
+tl.to({}, { duration: 0.01 }, T.end - 0.01);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "nstack",
+  "owner": {
+    "name": "Nigel Teo"
+  },
+  "metadata": {
+    "description": "Personal skills and plugins repository.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "launch-video-generate",
+      "source": "./plugins/launch-video-generate",
+      "description": "Generate short narrated 1920x1080 product or feature launch videos from code using HyperFrames, local Kokoro TTS, burned-in captions, real screenshots, and a music bed.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Nigel Teo"
+      },
+      "category": "media",
+      "tags": [
+        "video",
+        "launch",
+        "hyperframes",
+        "tts",
+        "demo"
+      ]
+    }
+  ]
+}

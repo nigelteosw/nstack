@@ -1,0 +1,21 @@
+{
+ "vo_dir": "assets/vo",
+ "voice": "af_heart",
+ "speed": 0.95,
+ "pronunciations": [],
+ "pron_check": {},
+ "lines": {
+  "v01": ["Your report skips orders with no amount.", "But another team owns the table."],
+  "v02": ["Now you can fix that yourself, with Product."],
+  "v03": ["Ask your AI agent in one sentence."],
+  "v04": ["It shows up here, ready to review."],
+  "v05": ["Missing X? Do Y in Product."]
+ },
+ "scenes": [
+  {"id": "s1", "vo": "v01", "min": 5.0, "lead": 0.4},
+  {"id": "s2", "vo": "v02", "min": 3.6, "lead": 0.4},
+  {"id": "s3", "vo": "v03", "min": 5.2, "lead": 0.5},
+  {"id": "s4", "vo": "v04", "min": 4.6, "lead": 0.4},
+  {"id": "s5", "vo": "v05", "min": 5.0, "lead": 0.7}
+ ]
+}

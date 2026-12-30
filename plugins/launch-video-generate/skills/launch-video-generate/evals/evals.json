@@ -1,0 +1,11 @@
+{
+  "skill_name": "launch-video-generate",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a launch video for the new acme CLI command pause-jobs (bulk pause/unpause of background validation jobs). About 45 seconds, narrated, to post in our team Slack channel.",
+      "expected_output": "A 1920x1080 MP4 of roughly 35-60 s with video and audio streams, burned-in captions, a terminal scene showing the real command and flags, plus a hand-off note stating what was verified and what is typeset.",
+      "files": []
+    }
+  ]
+}
